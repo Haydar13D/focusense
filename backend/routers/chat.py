@@ -7,8 +7,8 @@ router = APIRouter()
 
 genai.configure(api_key=settings.gemini_api_key)
 
-# We use gemini-1.5-flash
-model = genai.GenerativeModel('gemini-1.5-flash')
+# We use gemini-2.5-flash
+model = genai.GenerativeModel('gemini-2.5-flash')
 
 class ChatRequest(BaseModel):
     message: str
@@ -47,9 +47,9 @@ async def chat(req: ChatRequest):
         
         system_instruction = SYSTEM_PROMPT.format(current_topic=req.current_topic)
         
-        # We can set system_instruction on the model in Gemini API v1.5
+        # We can set system_instruction on the model in Gemini API v1.5+
         chat_model = genai.GenerativeModel(
-            'gemini-1.5-flash',
+            'gemini-2.5-flash',
             system_instruction=system_instruction
         )
         

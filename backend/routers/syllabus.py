@@ -11,8 +11,8 @@ router = APIRouter()
 # Initialize Gemini
 genai.configure(api_key=settings.gemini_api_key)
 
-# We use gemini-1.5-flash as it is fast and well-suited for general text processing and JSON generation
-model = genai.GenerativeModel('gemini-1.5-flash', generation_config={"response_mime_type": "application/json"})
+# We use gemini-2.5-flash as it is fast and well-suited for general text processing and JSON generation
+model = genai.GenerativeModel('gemini-2.5-flash', generation_config={"response_mime_type": "application/json"})
 
 PROMPT_TEMPLATE = """
 Kamu adalah kurikulum designer. Analisa konten PDF berikut dan buat learning roadmap.
@@ -21,9 +21,9 @@ Konten PDF:
 {pdf_text}
 
 Buat JSON dengan struktur berikut:
-{
+{{
   "topics": [
-    {
+    {{
       "id": "string unik",
       "title": "Nama Topik",
       "description": "Deskripsi singkat",
@@ -32,9 +32,9 @@ Buat JSON dengan struktur berikut:
       "key_questions": ["Pertanyaan 1", "Pertanyaan 2"],
       "order": angka urutan (mulai dari 1),
       "completed": false
-    }
+    }}
   ]
-}
+}}
 
 Identifikasi semua topik utama, urutkan berdasarkan logika belajar (prerequisite dulu), 
 estimasi waktu per topik, dan buat 2-3 key questions per topik. 
@@ -78,4 +78,6 @@ async def parse_syllabus(file: UploadFile = File(...)):
         return {"roadmap": roadmap}
         
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Gagal memproses dengan AI: {str(e)}")
+        import traceback
+        err_str = traceback.format_exc()
+        raise HTTPException(status_code=500, detail=f"Gagal memproses dengan AI: {err_str}")
