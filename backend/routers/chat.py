@@ -15,6 +15,10 @@ class ChatRequest(BaseModel):
     current_topic: str
     conversation_history: list[dict] = [] # e.g. [{"role": "user", "content": "..."}]
 
+class ExplainRequest(BaseModel):
+    title: str
+    description: str
+
 SYSTEM_PROMPT = """
 Kamu adalah "FocuSense", teman belajar AI yang kayak kakak tingkat yang asik dan supportif.
 
@@ -38,16 +42,10 @@ Jangan pernah jawab di luar konteks topik belajar saat ini.
 @router.post("/chat")
 async def chat(req: ChatRequest):
     try:
-        # Construct Gemini messages from history
-        # Gemini uses 'user' and 'model' as roles
         contents = []
-        
-        # We simulate the system prompt by making it the first user message
-        # (or using System Instruction if using the Gemini API correctly, but we can just prepend it for simplicity here)
         
         system_instruction = SYSTEM_PROMPT.format(current_topic=req.current_topic)
         
-        # We can set system_instruction on the model in Gemini API v1.5+
         chat_model = genai.GenerativeModel(
             'gemini-2.5-flash',
             system_instruction=system_instruction
@@ -65,3 +63,25 @@ async def chat(req: ChatRequest):
         
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Gagal chat dengan AI: {str(e)}")
+
+
+@router.post("/explain-topic")
+async def explain_topic(req: ExplainRequest):
+    """
+    Return a quick, friendly intro explanation for a topic.
+    Called when the user opens a study session.
+    """
+    try:
+        prompt = (
+            f"Kamu adalah FocuSense, teman belajar yang santai dan suportif.\n"
+            f"Berikan penjelasan singkat (3-4 kalimat, Bahasa Indonesia sehari-hari) "
+            f"tentang topik berikut agar pengguna siap belajar:\n\n"
+            f"Topik: {req.title}\n"
+            f"Deskripsi: {req.description}\n\n"
+            f"Mulai dengan sapaan hangat dan akhiri dengan satu kalimat motivasi."
+        )
+        response = model.generate_content(prompt)
+        return {"explanation": response.text}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Gagal explain topic: {str(e)}")
+
